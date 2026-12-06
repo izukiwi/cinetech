@@ -6,6 +6,9 @@
             <a class="nav-link" href="{{ path('app_home') }}">Accueil</a>
             <a class="nav-link" href="{{ path('app_movie_index') }}">Catalogue</a>
             <a class="nav-link" href="{{ path('app_category_index') }}">Catégories</a>
+            {% if app.user %}
+                <a class="nav-link" href="{{ path('app_watchlist_index') }}">Ma watchlist</a>
+            {% endif %}
         </div>
 
         <div class="navbar-nav">
