@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier - Ma watchlist{% endblock %}
+
+{% block body %}
+    <h1>Modifier : {{ item.movie.title }}</h1>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button class="btn btn-primary mt-2">Enregistrer</button>
+        <a href="{{ path('app_watchlist_index') }}" class="btn btn-outline-secondary mt-2">Annuler</a>
+    {{ form_end(form) }}
+{% endblock %}
