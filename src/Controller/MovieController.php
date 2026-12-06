@@ -3,7 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\Movie;
+use App\Entity\Review;
 use App\Form\MovieType;
+use App\Form\ReviewType;
 use App\Repository\MovieRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -46,11 +48,33 @@ final class MovieController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_movie_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(Movie $movie): Response
+    #[Route('/{id}', name: 'app_movie_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function show(Movie $movie, Request $request, EntityManagerInterface $entityManager): Response
     {
+        $review = new Review();
+        $form = $this->createForm(ReviewType::class, $review);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted()) {
+            $this->denyAccessUnlessGranted('ROLE_USER');
+
+            if ($form->isValid()) {
+                $review->setMovie($movie)
+                    ->setAuthor($this->getUser())
+                    ->setCreatedAt(new \DateTimeImmutable());
+
+                $entityManager->persist($review);
+                $entityManager->flush();
+
+                $this->addFlash('success', 'Votre avis a bien été publié.');
+
+                return $this->redirectToRoute('app_movie_show', ['id' => $movie->getId()], Response::HTTP_SEE_OTHER);
+            }
+        }
+
         return $this->render('movie/show.html.twig', [
             'movie' => $movie,
+            'reviewForm' => $form,
         ]);
     }
 
